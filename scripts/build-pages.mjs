@@ -154,7 +154,7 @@ function layout({ urlPath, title, description, index = true, ogType = 'website',
     <style>${CSS}</style>${ld}
   </head>
   <body>
-    <a class="ebar" href="/#free-guide" aria-label="Get the free 7-Day Gentle Gut Reset eBook"><span class="ebar-track" aria-hidden="true">${EBAR_ITEMS}${EBAR_ITEMS}</span></a>
+    <a class="ebar" href="/#free-guide" aria-label="Free 7-Day Gut Reset eBook: get the free guide"><span class="ebar-track" aria-hidden="true">${EBAR_ITEMS}${EBAR_ITEMS}</span></a>
     <header class="site">
       <div class="wrap">
         <a class="skip" href="#main">Skip to content</a>

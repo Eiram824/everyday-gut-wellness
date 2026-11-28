@@ -65,9 +65,9 @@ cp .env.example .env
 ### Development Server
 
 ```bash
-npm run dev
+npm run dev          # Vite front end only
+npx netlify dev      # front end + the /api serverless functions, like production
 ```
-Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
@@ -77,9 +77,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | :--- | :--- |
 | `npm run typecheck` | Validates TypeScript with zero type errors (`tsc --noEmit`). |
 | `npm test` | Runs the automated test suite across constants, lead flows, and PDF generation. |
-| `npm run build` | Generates the 7-day reset PDF, builds production client assets, and bundles `server.ts`. |
+| `npm run build` | Same as `build:client` (what Netlify runs). |
 | `npm run build:client` | Generates the PDF and builds the Vite frontend static bundle (`dist/`). |
-| `npm start` | Starts the production Express server serving `dist/`. |
 
 ---
 
@@ -91,7 +90,6 @@ Configure environment variables in `.env` (refer to `.env.example`):
 - `ADMIN_ACCESS_KEY`: Secret key for the private lead dashboard and CSV export. Set it as a secret in Netlify for both Production and Deploy Preview; administrative routes fail closed if it is missing.
 - `SENDER_API_TOKEN`: Optional API token for Sender.net synchronization.
 - `SENDER_GROUP_ID`: Optional Sender.net subscriber group tag.
-- `GEMINI_API_KEY`: Required only for server-side Google GenAI proxy endpoints.
 
 ---
 
