@@ -33,11 +33,11 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onJumpToReset, onOpenEBoo
           {/* Main Copy Column */}
           <div className="lg:col-span-7 space-y-6">
             <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-serif font-bold text-[#14382B] leading-[1.15] tracking-tight [text-wrap:balance]">
-              <span className="egw-hero-title">Restore Your Natural Digestive Rhythm with Simple Daily Habits</span>
+              <span className="egw-hero-title">Simple Daily Habits for a Calmer, More Regular Gut</span>
             </h1>
 
             <p className="text-lg sm:text-xl text-[#4A463F] leading-relaxed max-w-2xl font-light">
-              Stop guessing and start feeling lighter. Our physiology-backed guide helps you master fiber, hydration, and movement to support lasting bowel regularity—no extreme cleanses required.
+              Plain-language guides on fiber, water, movement and everyday belly comfort, from bloating to period cramps. Built on public health guidance, with no extreme cleanses and no miracle claims.
             </p>
 
             <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
@@ -70,7 +70,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onJumpToReset, onOpenEBoo
               </div>
               <div className="flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-[#14382B]" />
-                <span>Physiology-grounded lifestyle guidance</span>
+                <span>Based on NHS and NIH guidance</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-[#14382B]" />
@@ -98,7 +98,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onJumpToReset, onOpenEBoo
                       1
                     </div>
                     <div>
-                      <h2 className="text-sm font-semibold text-[#14382B]">Diverse Fiber Matrix</h2>
+                      <h2 className="text-sm font-semibold text-[#14382B]">Fiber from many foods</h2>
                       <p className="text-xs text-[#635F57] mt-0.5 leading-relaxed">
                         Soluble fibers (which can form a gel) and insoluble bulk work together to support comfortable transit.
                       </p>
@@ -110,7 +110,7 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onJumpToReset, onOpenEBoo
                       2
                     </div>
                     <div>
-                      <h2 className="text-sm font-semibold text-[#14382B]">Proactive Fluid Hydration</h2>
+                      <h2 className="text-sm font-semibold text-[#14382B]">Enough water through the day</h2>
                       <p className="text-xs text-[#635F57] mt-0.5 leading-relaxed">
                         Adequate water helps maintain stool hydration so that dietary fiber can work effectively.
                       </p>
@@ -122,9 +122,9 @@ export const Hero: React.FC<HeroProps> = ({ onExplore, onJumpToReset, onOpenEBoo
                       3
                     </div>
                     <div>
-                      <h2 className="text-sm font-semibold text-[#14382B]">The Gastrocolic Window</h2>
+                      <h2 className="text-sm font-semibold text-[#14382B]">Your after-meal bathroom window</h2>
                       <p className="text-xs text-[#635F57] mt-0.5 leading-relaxed">
-                        Allowing calm time after meals supports the body's natural gastrocolic reflex without strain.
+                        After a meal, your gut naturally gets moving. A few calm minutes then can make going easier, without straining.
                       </p>
                     </div>
                   </div>
