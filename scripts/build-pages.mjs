@@ -85,6 +85,8 @@ h1{font-family:'Playfair Display',Georgia,serif;color:var(--forest);font-size:cl
 h2{font-family:'Playfair Display',Georgia,serif;color:var(--forest);font-size:24px;line-height:1.3;margin:40px 0 8px}
 h3{font-size:18px;color:var(--forest);margin:28px 0 4px}
 .updated,.byline{color:var(--muted);font-size:14px;margin:0 0 28px}
+.author-box{display:flex;gap:16px;align-items:center;margin:32px 0 0;padding:16px 18px;background:#fff;border:1px solid var(--border);border-radius:14px}.author-box img{width:64px;height:64px;border-radius:50%;flex-shrink:0;object-fit:cover}.author-box p{margin:0;font-size:15px;line-height:1.6}
+.author-photo{display:block;width:140px;height:140px;border-radius:50%;object-fit:cover;margin:8px 0 16px;border:3px solid var(--forest-soft)}
 .lede{font-size:19px}
 ul,ol{padding-left:22px}li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0;display:block;overflow-x:auto}
@@ -185,9 +187,9 @@ const indent = (html, n = 8) =>
     .map((l) => (l ? ' '.repeat(n) + l : l))
     .join('\n');
 
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: BRAND, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logo-512.png`, width: 512, height: 512 }, email: EMAIL };
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: BRAND, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logo-512.png`, width: 512, height: 512 }, email: EMAIL, sameAs: ['https://www.pinterest.com/everydaygutwellness/'] };
 const EDITOR_NAME = 'Mark Laurence E. Medina';
-const EDITOR = { '@type': 'Person', '@id': `${SITE}/about#editor`, name: EDITOR_NAME, jobTitle: 'Founder and editor', url: `${SITE}/about#editor`, worksFor: { '@id': `${SITE}/#organization` } };
+const EDITOR = { '@type': 'Person', '@id': `${SITE}/about#editor`, name: EDITOR_NAME, jobTitle: 'Founder and editor', url: `${SITE}/about#editor`, image: `${SITE}/assets/images/mark-medina-400.webp`, worksFor: { '@id': `${SITE}/#organization` } };
 
 function breadcrumb(items) {
   return {
@@ -294,7 +296,8 @@ ${g.body}${meta.product ? productCard(meta.product) : ''}
   <h2>Get the free 7-Day Gentle Gut Reset Guide</h2>
   <p>A printable, one-week plan for building steady fiber, fluid, and meal-rhythm habits, one small change at a time.</p>
   <a class="btn" href="/#free-guide">Get the free guide</a>
-</div>${relatedHtml}`);
+</div>
+<aside class="author-box" aria-label="About the author"><img src="/assets/images/mark-medina-160.webp" width="64" height="64" alt="${EDITOR_NAME}" loading="lazy" decoding="async"><p><strong>Written by <a href="/about#editor" rel="author">${EDITOR_NAME}</a></strong>, founder and editor. Mark writes plain-language guides on everyday gut habits, built on NHS and NIH guidance. He is not a doctor, so every guide lists its sources.</p></aside>${relatedHtml}`);
     const jsonLd = [
       {
         '@type': 'Article',
