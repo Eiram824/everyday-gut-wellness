@@ -197,6 +197,13 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#FBF9F5] font-sans text-[#2C2A26] selection:bg-[#EAD3C7] selection:text-[#14382B]">
+      <a
+        href="#hero"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-2 focus:z-[100] focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-[#14382B]"
+      >
+        Skip to content
+      </a>
+
       {/* Free eBook running bar */}
       <AnnouncementBar onOpenEBook={() => handleOpenEBook()} />
 
