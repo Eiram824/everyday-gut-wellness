@@ -1,6 +1,7 @@
 import type { Handler } from "@netlify/functions";
 import { verifyAdminAccess, jsonResponse, errorResponse } from "./lib/auth.js";
 import { isDatabaseConfigured, listSubscribersFromDatabase } from "./lib/db.js";
+import { systemeConfig } from "./lib/systeme.js";
 
 export const handler: Handler = async (event) => {
   if (event.httpMethod !== "GET") return errorResponse(405, "Method not allowed. Expected GET.");
@@ -12,8 +13,7 @@ export const handler: Handler = async (event) => {
     const subscribers = await listSubscribersFromDatabase();
     return jsonResponse(200, {
       total: subscribers.length,
-      senderConfigured: Boolean((process.env.SENDER_API_TOKEN || "").trim()),
-      senderGroupTitle: "Gut Wellness - Lead Magnet",
+      emailSyncConfigured: systemeConfig().ready,
       storage: "supabase",
       subscribers,
     });

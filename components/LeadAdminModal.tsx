@@ -17,7 +17,7 @@ import {
   ShoppingBag,
   Lock
 } from 'lucide-react';
-import { GUT_CLARITY_PRODUCT } from '../constants';
+import { GUT_CLARITY_PRODUCT, GUT_ROUTINE_PLANNER_PRODUCT } from '../constants';
 
 interface Subscriber {
   id: string;
@@ -39,7 +39,7 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
   const [activeTab, setActiveTab] = useState<'leads' | 'gumroad'>('leads');
   const [subscribers, setSubscribers] = useState<Subscriber[]>([]);
   const [total, setTotal] = useState(0);
-  const [senderConfigured, setSenderConfigured] = useState(false);
+  const [emailSyncConfigured, setEmailSyncConfigured] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   // Admin authentication state
   const [adminKey, setAdminKey] = useState<string>(() => {
@@ -115,7 +115,7 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
       }
       setSubscribers(Array.isArray(data.subscribers) ? data.subscribers : []);
       setTotal(data.total ?? data.subscribers?.length ?? 0);
-      setSenderConfigured(Boolean(data.senderConfigured));
+      setEmailSyncConfigured(Boolean(data.emailSyncConfigured));
     } catch {
       setAuthError('Could not connect to the secure subscriber database. No browser-only records are shown.');
       setSubscribers([]);
@@ -281,11 +281,11 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
                 <span className="rounded-full bg-white/10 px-3 py-1 text-sm font-semibold">${GUT_CLARITY_PRODUCT.priceUSD}</span>
               </div>
               <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
-                26-page printable PDF. Gumroad checkout is still in setup, so the public page is not accepting orders yet.
+                26-page printable PDF, sold on Gumroad. Sales are recorded in Supabase through the signed Gumroad ping.
               </p>
               <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold">
                 <AlertCircle className="h-4 w-4 text-[#EAD3C7]" />
-                Checkout remains disabled until the listing and file delivery are ready.
+                Live on Gumroad
               </div>
             </div>
 
@@ -293,10 +293,10 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
               <div className="flex items-start gap-3">
                 <BookOpen className="mt-0.5 h-5 w-5 text-[#A3502C]" />
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#635F57]">Future product concept</p>
-                  <h5 className="mt-1 font-serif text-lg font-bold text-[#14382B]">The 30-Day Digestive Wellness Planner</h5>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#635F57]">Second digital product</p>
+                  <h5 className="mt-1 font-serif text-lg font-bold text-[#14382B]">The 30-Day Gut Routine Planner</h5>
                   <p className="mt-2 text-sm leading-relaxed text-[#635F57]">
-                    Preserved as a future product idea. Its content, page count, price, and listing still need to be created and reviewed before it can be offered.
+                    Printable check-off planner, live on Gumroad at ${GUT_ROUTINE_PLANNER_PRODUCT.priceUSD}.
                   </p>
                 </div>
               </div>
@@ -366,10 +366,10 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
 
                   <div className="p-3 bg-[#FAF8F5] rounded-xl border border-[#E5DFD5]">
                     <span className="text-[11px] text-[#7A7469] font-medium uppercase tracking-wider block">
-                      Sender.net Auto-Sync
+                      Systeme.io Guide Email
                     </span>
                     <div className="flex items-center gap-1.5 mt-1">
-                      {senderConfigured ? (
+                      {emailSyncConfigured ? (
                         <>
                           <CheckCircle className="w-4 h-4 text-emerald-600" />
                           <span className="text-xs font-semibold text-emerald-800">Connected & Active</span>
@@ -377,7 +377,7 @@ export const LeadAdminModal: React.FC<LeadAdminModalProps> = ({ isOpen, onClose 
                       ) : (
                         <>
                           <AlertCircle className="w-4 h-4 text-amber-600" />
-                          <span className="text-xs font-medium text-amber-800">Secure Database Mode</span>
+                          <span className="text-xs font-medium text-amber-800">Not configured</span>
                         </>
                       )}
                     </div>
