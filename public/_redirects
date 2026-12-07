@@ -14,6 +14,30 @@ https://everyday-gut-wellness.netlify.app/*  https://everydaygutwellness.com/:sp
 /contact/              /about#contact                           301!
 /contact.html          /about#contact                           301!
 
+# 1d. Old one-page section URLs (the homepage uses #sections now). Google found
+#     /routine-reset as a 404, so send each old path to its homepage section.
+/routine-reset         /#routine-reset                          301!
+/routine-reset/        /#routine-reset                          301!
+/daily-check           /#daily-check                            301!
+/daily-check/          /#daily-check                            301!
+/fiber-lesson          /#fiber-lesson                           301!
+/fiber-lesson/         /#fiber-lesson                           301!
+/free-ebook            /#free-ebook                             301!
+/free-ebook/           /#free-ebook                             301!
+/planner-product       /#gut-clarity-workbook                   301!
+/planner-product/      /#gut-clarity-workbook                   301!
+
+# 1e. Common guesses that should land somewhere useful instead of a 404.
+/guide                 /guides/                                 301!
+/guide/                /guides/                                 301!
+/blog                  /guides/                                 301!
+/blog/                 /guides/                                 301!
+/rss.xml               /feed.xml                                301!
+/feed                  /feed.xml                                301!
+/feed/                 /feed.xml                                301!
+/shop                  https://shop.everydaygutwellness.com/?utm_source=website&utm_medium=redirect  301!
+/shop/                 https://shop.everydaygutwellness.com/?utm_source=website&utm_medium=redirect  301!
+
 # 2. API routes redirected to Netlify Functions
 /api/health            /.netlify/functions/health          200
 /api/admin/verify      /.netlify/functions/admin-verify    200!
