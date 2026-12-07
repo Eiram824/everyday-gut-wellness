@@ -16,7 +16,7 @@ const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ onOpenEBook }) => (
   <a
     className="ebar"
     href="/#free-guide"
-    aria-label="Get the free 7-Day Gentle Gut Reset eBook"
+    aria-label="Free 7-Day Gut Reset eBook: get the free guide"
     onClick={(e) => {
       e.preventDefault();
       onOpenEBook();

@@ -85,6 +85,8 @@ h1{font-family:'Playfair Display',Georgia,serif;color:var(--forest);font-size:cl
 h2{font-family:'Playfair Display',Georgia,serif;color:var(--forest);font-size:24px;line-height:1.3;margin:40px 0 8px}
 h3{font-size:18px;color:var(--forest);margin:28px 0 4px}
 .updated,.byline{color:var(--muted);font-size:14px;margin:0 0 28px}
+.author-box{display:flex;gap:16px;align-items:center;margin:32px 0 0;padding:16px 18px;background:#fff;border:1px solid var(--border);border-radius:14px}.author-box img{width:64px;height:64px;border-radius:50%;flex-shrink:0;object-fit:cover}.author-box p{margin:0;font-size:15px;line-height:1.6}
+.author-photo{display:block;width:140px;height:140px;border-radius:50%;object-fit:cover;margin:8px 0 16px;border:3px solid var(--forest-soft)}
 .lede{font-size:19px}
 ul,ol{padding-left:22px}li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:16px 0;display:block;overflow-x:auto}
@@ -131,6 +133,7 @@ function layout({ urlPath, title, description, index = true, ogType = 'website',
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="application/rss+xml" title="${BRAND}" href="${SITE}/feed.xml" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${esc(title)}</title>
     <meta name="description" content="${esc(description)}" />
@@ -149,10 +152,11 @@ function layout({ urlPath, title, description, index = true, ogType = 'website',
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
     <script src="/consent.js"></script>
     <script src="/motion.js" defer></script>
+    <script src="/guide-popup.js" defer></script>
     <style>${CSS}</style>${ld}
   </head>
   <body>
-    <a class="ebar" href="/#free-guide" aria-label="Get the free 7-Day Gentle Gut Reset eBook"><span class="ebar-track" aria-hidden="true">${EBAR_ITEMS}${EBAR_ITEMS}</span></a>
+    <a class="ebar" href="/#free-guide" aria-label="Free 7-Day Gut Reset eBook: get the free guide"><span class="ebar-track" aria-hidden="true">${EBAR_ITEMS}${EBAR_ITEMS}</span></a>
     <header class="site">
       <div class="wrap">
         <a class="skip" href="#main">Skip to content</a>
@@ -183,9 +187,9 @@ const indent = (html, n = 8) =>
     .map((l) => (l ? ' '.repeat(n) + l : l))
     .join('\n');
 
-const ORG = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: BRAND, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logo-512.png`, width: 512, height: 512 }, email: EMAIL };
+const ORG = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: BRAND, url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/logo-512.png`, width: 512, height: 512 }, email: EMAIL, sameAs: ['https://www.pinterest.com/everydaygutwellness/'] };
 const EDITOR_NAME = 'Mark Laurence E. Medina';
-const EDITOR = { '@type': 'Person', '@id': `${SITE}/about#editor`, name: EDITOR_NAME, jobTitle: 'Founder and editor', url: `${SITE}/about#editor`, worksFor: { '@id': `${SITE}/#organization` } };
+const EDITOR = { '@type': 'Person', '@id': `${SITE}/about#editor`, name: EDITOR_NAME, jobTitle: 'Founder and editor', url: `${SITE}/about#editor`, image: `${SITE}/assets/images/mark-medina-400.webp`, worksFor: { '@id': `${SITE}/#organization` } };
 
 function breadcrumb(items) {
   return {
@@ -246,11 +250,23 @@ function relatedFor(g, list) {
   return [...same, ...others.filter((o) => !same.includes(o))].slice(0, 3);
 }
 
+/** FAQPage schema from an article's <h2 id="faq"> section: each <h3> question followed by one <p> answer. */
+function faqFor(body) {
+  const m = body.match(/<h2 id="faq">[\s\S]*?(?=<h2|$)/);
+  if (!m) return [];
+  const text = (h) => h.replace(/<[^>]+>/g, '').replace(/&rsquo;/g, '\u2019').replace(/&ldquo;/g, '\u201c').replace(/&rdquo;/g, '\u201d').replace(/&amp;/g, '&').trim();
+  return [...m[0].matchAll(/<h3>([\s\S]*?)<\/h3>\s*<p>([\s\S]*?)<\/p>/g)].map(([, q, a]) => ({
+    '@type': 'Question',
+    name: text(q),
+    acceptedAnswer: { '@type': 'Answer', text: text(a) },
+  }));
+}
+
 function productCard(key) {
   const p = SHOP.products[key];
   if (!SHOP.shopLinksLive || !p) return '';
   return `
-<div class="product">
+<div class="product" id="from-our-shop">
   <p class="eyebrow">From our shop</p>
   <h2>${esc(p.name)}</h2>
   <p>${esc(p.blurb)}</p>
@@ -280,7 +296,8 @@ ${g.body}${meta.product ? productCard(meta.product) : ''}
   <h2>Get the free 7-Day Gentle Gut Reset Guide</h2>
   <p>A printable, one-week plan for building steady fiber, fluid, and meal-rhythm habits, one small change at a time.</p>
   <a class="btn" href="/#free-guide">Get the free guide</a>
-</div>${relatedHtml}`);
+</div>
+<aside class="author-box" aria-label="About the author"><img src="/assets/images/mark-medina-160.webp" width="64" height="64" alt="${EDITOR_NAME}" loading="lazy" decoding="async"><p><strong>Written by <a href="/about#editor" rel="author">${EDITOR_NAME}</a></strong>, founder and editor. Mark writes plain-language guides on everyday gut habits, built on NHS and NIH guidance. He is not a doctor, so every guide lists its sources.</p></aside>${relatedHtml}`);
     const jsonLd = [
       {
         '@type': 'Article',
@@ -301,6 +318,8 @@ ${g.body}${meta.product ? productCard(meta.product) : ''}
         [meta.h1, g.urlPath],
       ]),
     ];
+    const faq = faqFor(g.body);
+    if (faq.length) jsonLd.push({ '@type': 'FAQPage', mainEntity: faq });
     writeOut(`${base.replace(/^\//, '')}${g.slug}.html`, layout({ urlPath: g.urlPath, title: meta.title, description: meta.description, ogType: 'article', jsonLd, inner, ogImage: ogImageFor(g.slug) }));
   }
 
@@ -401,4 +420,45 @@ ${urls
 `,
 );
 
-console.log(`[Pages] Built ${pages.length} pages, ${guides.length} guides, ${comfort.length} comfort guides, section indexes, and sitemap (${urls.length} URLs).`);
+// ---------- RSS feed (Pinterest auto-publish and feed readers) ----------
+// Pinterest's "Auto-publish" reads this feed and turns each new article into a Pin.
+// Image per item: a tall Pin image public/assets/pins/<slug>.jpg (1000x1500) if present,
+// otherwise the article's 1200x630 share card.
+const pinImageFor = (slug) =>
+  fs.existsSync(path.join(ROOT, 'public', 'assets', 'pins', `${slug}.jpg`)) ? `${SITE}/assets/pins/${slug}.jpg` : ogImageFor(slug);
+const rfc822 = (iso) => new Date(`${iso}T12:00:00Z`).toUTCString();
+const feedItems = [...guides, ...comfort]
+  .sort((a, b) => (a.meta.published === b.meta.published ? 0 : a.meta.published < b.meta.published ? 1 : -1))
+  .slice(0, 50);
+writeOut(
+  'feed.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+  <channel>
+    <title>${BRAND}</title>
+    <link>${SITE}/</link>
+    <description>Gentle, evidence-informed gut health guides: bloating, period cramp comfort, fiber, constipation and everyday digestive habits.</description>
+    <language>en-us</language>
+    <atom:link href="${SITE}/feed.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>${rfc822(newest > today ? today : newest)}</lastBuildDate>
+${feedItems
+  .map((g) => {
+    const img = pinImageFor(g.slug);
+    return `    <item>
+      <title>${esc(g.meta.h1)}</title>
+      <link>${SITE}${g.urlPath}</link>
+      <guid isPermaLink="true">${SITE}${g.urlPath}</guid>
+      <pubDate>${rfc822(g.meta.published)}</pubDate>
+      <category>${esc(g.meta.eyebrow || 'Gut health')}</category>
+      <description>${esc(g.meta.description)}</description>
+      <enclosure url="${img}" type="image/jpeg" length="0" />
+      <media:content url="${img}" medium="image" type="image/jpeg" />
+    </item>`;
+  })
+  .join('\n')}
+  </channel>
+</rss>
+`,
+);
+
+console.log(`[Pages] Built ${pages.length} pages, ${guides.length} guides, ${comfort.length} comfort guides, section indexes, sitemap (${urls.length} URLs) and RSS feed (${feedItems.length} items).`);
