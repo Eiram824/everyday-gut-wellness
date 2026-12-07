@@ -27,6 +27,7 @@
     <script src="/consent.js"></script>
     <script src="/motion.js" defer></script>
     <script src="/guide-popup.js" defer></script>
+    <script src="/guide-signup.js" defer></script>
     <style>
 :root{--ivory:#FBF9F5;--forest:#14382B;--forest-soft:#EAF1ED;--terra:#A3502C;--terra-soft:#F8EFEA;--ink:#2C2A26;--muted:#635F57;--border:#E5DFD5}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
@@ -61,6 +62,7 @@ th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-a
 .warn{background:var(--terra-soft);border-left:4px solid var(--terra);padding:16px 20px;border-radius:6px;margin:28px 0;font-size:15px}
 .cta{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;margin:40px 0}
 .cta h2{margin-top:0}
+.signup{display:grid;gap:6px;max-width:420px}.signup label{font-size:14px;font-weight:600;color:var(--forest)}.signup .opt{font-weight:400;color:var(--muted)}.signup input{font:inherit;padding:10px 12px;border:1px solid #D5CFC5;border-radius:10px;background:#fff;margin-bottom:6px}.signup input:focus{outline:2px solid #14382B;outline-offset:1px}.signup .btn{border:0;cursor:pointer;justify-self:start;font:inherit;font-weight:600}.su-msg{color:#9B2C1C;font-size:14px;margin:0;min-height:0}.su-note{font-size:13px;color:var(--muted);margin:4px 0 0}
 .product{background:var(--terra-soft);border:1px solid var(--border);border-radius:14px;padding:22px;margin:40px 0}.product h2{margin-top:0}.disclosure{font-size:13px;color:var(--muted);margin:12px 0 0}
 .btn{display:inline-block;background:var(--forest);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;margin-top:8px}
 .btn:hover{background:var(--terra);color:#fff}
@@ -104,7 +106,7 @@ footer.site p{margin:12px 0 0;opacity:.85;font-size:13px}
         <h2 id="the-routine">The 5-step routine</h2>
         <ol>
           <li><strong>Drink something soon after waking.</strong> A glass of water or a warm drink such as tea or coffee. Many people find coffee in particular prompts an urge.</li>
-          <li><strong>Eat breakfast, ideally with fiber.</strong> Oats with fruit, whole-grain or rye toast, or two kiwifruit. Eating is what triggers the strongest after-meal response.</li>
+          <li><strong>Eat breakfast, ideally with fiber.</strong> Oats with fruit, whole-grain or rye toast, or two kiwifruit (see <a href="/guides/foods-that-help-constipation">foods that help constipation</a>). Eating is what triggers the strongest after-meal response.</li>
           <li><strong>Give yourself 10 to 15 unhurried minutes</strong> within about half an hour of breakfast. Set your alarm earlier if you need to. Sit on the toilet even if you do not feel a strong urge, but do not strain.</li>
           <li><strong>Use a footstool.</strong> Resting your feet on a low stool, with your knees higher than your hips, straightens the angle of the rectum. The NHS recommends this position. In a small study of healthy adults, a toilet footstool reduced straining and time on the toilet.</li>
           <li><strong>Lean forward and relax.</strong> Rest your elbows on your knees, keep your back straight, and breathe slowly. Let your belly relax instead of holding your breath and pushing.</li>
@@ -146,10 +148,18 @@ footer.site p{margin:12px 0 0;opacity:.85;font-size:13px}
           <li>National Institute of Diabetes and Digestive and Kidney Diseases (NIDDK). <a href="https://www.niddk.nih.gov/health-information/digestive-diseases/constipation/treatment" rel="noopener">Treatment for constipation</a>.</li>
           <li>Modi RM, et al. <a href="https://pubmed.ncbi.nlm.nih.gov/30346317/" rel="noopener">Implementation of a defecation posture modification device: impact on bowel movement patterns in healthy subjects</a>. Journal of Clinical Gastroenterology. 2019.</li>
         </ul>
-        <div class="cta">
+        <div class="cta" id="free-guide">
           <h2>Get the free 7-Day Gentle Gut Reset Guide</h2>
           <p>A printable, one-week plan for building steady fiber, fluid, and meal-rhythm habits, one small change at a time.</p>
-          <a class="btn" href="/#free-guide">Get the free guide</a>
+          <form id="free-guide-form" class="signup" novalidate>
+            <label for="su-name">First name <span class="opt">(optional)</span></label>
+            <input id="su-name" name="firstname" type="text" autocomplete="given-name" maxlength="80">
+            <label for="su-email">Email</label>
+            <input id="su-email" name="email" type="email" autocomplete="email" required aria-describedby="su-note">
+            <button class="btn" type="submit">Send me the free guide</button>
+            <p class="su-msg" role="alert" aria-live="polite"></p>
+            <p id="su-note" class="su-note">We'll email you the guide plus gentle gut tips, new guides, and product updates from Everyday Gut Wellness. Unsubscribe anytime with one click. See our <a href="/privacy">Privacy Policy</a>.</p>
+          </form>
         </div>
         <aside class="author-box" aria-label="About the author"><img src="/assets/images/mark-medina-160.webp" width="64" height="64" alt="Mark Laurence E. Medina" loading="lazy" decoding="async"><p><strong>Written by <a href="/about#editor" rel="author">Mark Laurence E. Medina</a></strong>, founder and editor. Mark writes plain-language guides on everyday gut habits, built on NHS and NIH guidance. He is not a doctor, so every guide lists its sources.</p></aside>
         <h2>Keep reading</h2>

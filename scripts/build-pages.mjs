@@ -95,6 +95,7 @@ th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-a
 .warn{background:var(--terra-soft);border-left:4px solid var(--terra);padding:16px 20px;border-radius:6px;margin:28px 0;font-size:15px}
 .cta{background:#fff;border:1px solid var(--border);border-radius:14px;padding:22px;margin:40px 0}
 .cta h2{margin-top:0}
+.signup{display:grid;gap:6px;max-width:420px}.signup label{font-size:14px;font-weight:600;color:var(--forest)}.signup .opt{font-weight:400;color:var(--muted)}.signup input{font:inherit;padding:10px 12px;border:1px solid #D5CFC5;border-radius:10px;background:#fff;margin-bottom:6px}.signup input:focus{outline:2px solid #14382B;outline-offset:1px}.signup .btn{border:0;cursor:pointer;justify-self:start;font:inherit;font-weight:600}.su-msg{color:#9B2C1C;font-size:14px;margin:0;min-height:0}.su-note{font-size:13px;color:var(--muted);margin:4px 0 0}
 .product{background:var(--terra-soft);border:1px solid var(--border);border-radius:14px;padding:22px;margin:40px 0}.product h2{margin-top:0}.disclosure{font-size:13px;color:var(--muted);margin:12px 0 0}
 .btn{display:inline-block;background:var(--forest);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:999px;margin-top:8px}
 .btn:hover{background:var(--terra);color:#fff}
@@ -153,6 +154,7 @@ function layout({ urlPath, title, description, index = true, ogType = 'website',
     <script src="/consent.js"></script>
     <script src="/motion.js" defer></script>
     <script src="/guide-popup.js" defer></script>
+    <script src="/guide-signup.js" defer></script>
     <style>${CSS}</style>${ld}
   </head>
   <body>
@@ -313,10 +315,18 @@ function buildSection(cfg) {
 <p class="byline">By <a href="/about#editor" rel="author">${EDITOR_NAME}</a>, founder and editor &middot; Updated <time datetime="${g.updated}">${longDate(g.updated)}</time> &middot; ${g.minutes} min read</p>
 <div class="note"><strong>Educational information, not medical advice.</strong> This guide is general information for healthy adults and is not reviewed for your personal situation. Talk with a clinician about symptoms that are new, severe, or persistent. <a href="#when-to-see-a-doctor">When to see a doctor</a></div>
 ${g.body}${meta.product ? productCard(meta.product) : ''}
-<div class="cta">
+<div class="cta" id="free-guide">
   <h2>Get the free 7-Day Gentle Gut Reset Guide</h2>
   <p>A printable, one-week plan for building steady fiber, fluid, and meal-rhythm habits, one small change at a time.</p>
-  <a class="btn" href="/#free-guide">Get the free guide</a>
+  <form id="free-guide-form" class="signup" novalidate>
+    <label for="su-name">First name <span class="opt">(optional)</span></label>
+    <input id="su-name" name="firstname" type="text" autocomplete="given-name" maxlength="80">
+    <label for="su-email">Email</label>
+    <input id="su-email" name="email" type="email" autocomplete="email" required aria-describedby="su-note">
+    <button class="btn" type="submit">Send me the free guide</button>
+    <p class="su-msg" role="alert" aria-live="polite"></p>
+    <p id="su-note" class="su-note">We'll email you the guide plus gentle gut tips, new guides, and product updates from Everyday Gut Wellness. Unsubscribe anytime with one click. See our <a href="/privacy">Privacy Policy</a>.</p>
+  </form>
 </div>
 <aside class="author-box" aria-label="About the author"><img src="/assets/images/mark-medina-160.webp" width="64" height="64" alt="${EDITOR_NAME}" loading="lazy" decoding="async"><p><strong>Written by <a href="/about#editor" rel="author">${EDITOR_NAME}</a></strong>, founder and editor. Mark writes plain-language guides on everyday gut habits, built on NHS and NIH guidance. He is not a doctor, so every guide lists its sources.</p></aside>${relatedHtml}`);
     const jsonLd = [
