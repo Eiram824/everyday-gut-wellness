@@ -1,6 +1,6 @@
 import type { Config, Handler } from "@netlify/functions";
 import { jsonResponse, errorResponse } from "./lib/auth.js";
-import { isDatabaseConfigured, saveSubscriber, markSenderSync, captureSystemeGuideRequest } from "./lib/db.js";
+import { isDatabaseConfigured, saveSubscriber, captureSystemeGuideRequest } from "./lib/db.js";
 import { systemeConfig } from "./lib/systeme.js";
 import { processSystemeQueue } from "./lib/systeme-queue.js";
 
@@ -43,8 +43,8 @@ export const handler: Handler = async (event) => {
     const subscriber = await saveSubscriber({ name, email, source, marketingConsent });
 
     // Systeme.io (free plan allows one tag): the `gut-reset-lead` tag sends the
-    // guide email AND starts the nurture campaign, so only readers who ticked
-    // the marketing consent box are tagged. Everyone still gets the instant PDF.
+    // guide email AND starts the nurture campaign. The signup form tells readers
+    // that requesting the guide includes these emails (unsubscribe anytime).
     // The queue dedupes per subscriber and a scheduled function retries
     // failures, so a provider outage never blocks the PDF or double-sends.
     let emailDeliveryStatus = marketingConsent ? "not_configured" : "not_requested";
@@ -62,52 +62,10 @@ export const handler: Handler = async (event) => {
       }
     }
 
-    // Marketing sync is optional and must never block delivery of the free guide.
-    let senderSynced = false;
-    let senderStatus = "Saved securely. Email marketing sync is not configured.";
-    const token = (process.env.SENDER_API_TOKEN || "").trim();
-    const groupId = (process.env.SENDER_GROUP_ID || "").trim();
-
-    if (marketingConsent && token) {
-      try {
-        const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
-        let senderResponse: Response;
-        try {
-          senderResponse = await fetch("https://api.sender.net/v2/subscribers", {
-            method: "POST",
-            signal: controller.signal,
-            headers: {
-              Authorization: `Bearer ${token}`,
-              "Content-Type": "application/json",
-              Accept: "application/json",
-            },
-            body: JSON.stringify({ email, firstname: name, ...(groupId ? { groups: [groupId] } : {}) }),
-          });
-        } finally {
-          clearTimeout(timeout);
-        }
-        senderSynced = senderResponse.ok;
-        senderStatus = senderSynced ? "Saved and synced to the opted-in email list." : "Saved securely; email platform sync needs attention.";
-        if (!senderSynced) await markSenderSync(subscriber.id, false, `Sender.net returned ${senderResponse.status}`);
-        else await markSenderSync(subscriber.id, true);
-      } catch (error: any) {
-        senderStatus = "Saved securely; email platform sync will need a retry.";
-        try { await markSenderSync(subscriber.id, false, "Sender.net request failed or timed out"); } catch {}
-        console.warn("[Lead capture] Sender.net sync failed:", error?.name || "request_error");
-      }
-    } else if (marketingConsent && !token) {
-      senderStatus = "Saved securely; email marketing is awaiting platform configuration.";
-    } else {
-      senderStatus = "Saved securely. Marketing emails were not requested.";
-    }
-
     return jsonResponse(200, {
       success: true,
       message: "Your free 7-Day Gentle Gut Reset Guide signup is ready.",
       subscriber: { name: subscriber.name, email: subscriber.email, marketingConsent: subscriber.marketingConsent },
-      senderSynced,
-      senderStatus,
       emailDeliveryStatus,
     });
   } catch (error: any) {

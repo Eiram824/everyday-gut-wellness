@@ -21,6 +21,13 @@
       "price": "$119.95",
       "url": "https://shop.everydaygutwellness.com/products/the-belly-comfort-ritual-set",
       "blurb": "The WarmCore belt and the castor oil pack kit together, for an evening wind-down ritual."
+    },
+    "gift-set": {
+      "name": "The Gift Ritual Set",
+      "short": "gift set",
+      "price": "$159.95",
+      "url": "https://shop.everydaygutwellness.com/products/gift-ritual-set",
+      "blurb": "Two WarmCore belts and the castor oil pack kit: one belt for you and one to give, with the kit for a calm evening ritual."
     }
   }
 }
