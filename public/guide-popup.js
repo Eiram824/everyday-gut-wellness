@@ -1,7 +1,7 @@
 /* Gentle free-guide invitation for the static guide pages.
    Shows once per visitor, after ~30s of reading, half-page scroll, or (desktop) exit intent.
-   Never shows to readers who already signed up. The button opens the normal signup form
-   on the homepage (/#free-guide), so there is only one form and no third-party script. */
+   Never shows to readers who already signed up. The button jumps to the inline signup form on the page
+   (guide-signup.js), or the homepage form (/#free-guide) where there is none. No third-party script. */
 (function () {
   var SEEN = 'egw_guide_popup_seen', SUB = 'gut_reset_subscriber';
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return '1'; } }
@@ -62,6 +62,17 @@
     }
     back.addEventListener('click', function (e) { if (e.target === back) close(); });
     back.querySelector('.gp-x').addEventListener('click', close);
+    // On pages with the inline form, the button jumps to it instead of leaving the article.
+    var inline = document.getElementById('free-guide-form');
+    if (inline) {
+      var gbtn = back.querySelector('.gp-btn');
+      gbtn.setAttribute('href', '#free-guide');
+      gbtn.addEventListener('click', function (e) {
+        e.preventDefault(); opener = null; close();
+        document.getElementById('free-guide').scrollIntoView({ block: 'center' });
+        var em = document.getElementById('su-email'); if (em) em.focus({ preventScroll: true });
+      });
+    }
     document.addEventListener('keydown', onKey);
     document.body.appendChild(back);
     back.querySelector('.gp-btn').focus();
