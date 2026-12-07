@@ -96,6 +96,10 @@ export const LeadCaptureModal: React.FC<LeadCaptureModalProps> = ({
           currency: 'USD',
         });
       }
+      // Pinterest "lead" conversion: no-op unless the visitor allowed the Pinterest tag.
+      if (typeof window !== 'undefined' && typeof (window as any).egwTrackLead === 'function') {
+        (window as any).egwTrackLead();
+      }
     } catch (err: any) {
       console.error('Subscription request failed:', err?.message || 'unknown_error');
       setErrorMessage(err?.message || 'We could not save your signup. Please check your connection and try again.');

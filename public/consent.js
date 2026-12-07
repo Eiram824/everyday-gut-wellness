@@ -1,16 +1,21 @@
 /*
- * Everyday Gut Wellness: cookie consent + Google Analytics loader.
+ * Everyday Gut Wellness: cookie consent + Google Analytics and Pinterest tag loader.
  *
  * - UK/EU/EEA/Swiss visitors (detected by browser time zone): Analytics stays
  *   OFF until the visitor clicks "Accept" (UK PECR / EU GDPR opt-in).
  * - Everyone else (US, Canada, Australia, ...): Analytics runs by default and
  *   the visitor can turn it off with "Reject" (CCPA-style opt-out).
- * - Uses Google Consent Mode v2. Advertising signals are always denied.
+ * - Uses Google Consent Mode v2. Google advertising signals are always denied.
+ * - Pinterest tag (measures visits and sign-ups that come from Pinterest) follows
+ *   the same choice, and never loads when the browser sends Global Privacy
+ *   Control (treated as an opt-out of "sharing" under US state privacy laws).
+ *   No email or other personal data is passed to Pinterest (no enhanced match).
  * - The choice is remembered in localStorage; "Cookie settings" in the footer
  *   reopens the banner via window.egwCookieSettings().
  */
 (function () {
   var GA_ID = 'G-JE9KCKNQ54';
+  var PIN_TAG_ID = '__PIN_TAG_ID__';
   var KEY = 'egw_cookie_consent';
 
   window.dataLayer = window.dataLayer || [];
@@ -51,19 +56,43 @@
     window.gtag('config', GA_ID);
   }
 
-  // Basic consent mode: Google's script is not even downloaded until allowed.
-  if (analyticsAllowed) loadAnalytics();
+  var gpc = navigator.globalPrivacyControl === true;
+  var pinLoaded = false;
+  function loadPinterest() {
+    if (pinLoaded || gpc || !/^\d{10,}$/.test(PIN_TAG_ID)) return;
+    pinLoaded = true;
+    var q = function () { q.queue.push(Array.prototype.slice.call(arguments)); };
+    q.queue = [];
+    q.version = '3.0';
+    window.pintrk = window.pintrk || q;
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://s.pinimg.com/ct/core.js';
+    document.head.appendChild(s);
+    window.pintrk('load', PIN_TAG_ID);
+    window.pintrk('page');
+    window.pintrk('track', 'pagevisit');
+  }
+
+  // Basic consent mode: no third-party script is downloaded until allowed.
+  if (analyticsAllowed) { loadAnalytics(); loadPinterest(); }
+
+  // Lets the sign-up form report a lead to Pinterest (only if the tag is loaded).
+  window.egwTrackLead = function () {
+    if (pinLoaded && window.pintrk) window.pintrk('track', 'lead', { lead_type: 'free_guide' });
+  };
 
   function setChoice(granted) {
     write(granted ? 'granted' : 'denied');
     window.gtag('consent', 'update', { analytics_storage: granted ? 'granted' : 'denied' });
     if (granted) {
       loadAnalytics();
+      loadPinterest();
     } else {
-      // Remove existing Google Analytics cookies for this site.
+      // Remove existing Google Analytics and Pinterest cookies for this site.
       document.cookie.split(';').forEach(function (c) {
         var name = c.split('=')[0].trim();
-        if (/^_ga/.test(name)) {
+        if (/^(_ga|_pin_unauth|_derived_epik|_epik)/.test(name)) {
           var host = location.hostname.replace(/^www\./, '');
           ['', '; domain=' + host, '; domain=.' + host].forEach(function (d) {
             document.cookie = name + '=; Max-Age=0; path=/' + d;
@@ -91,8 +120,8 @@
       'padding:16px 18px', "font:14px/1.55 'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif"
     ].join(';');
     banner.innerHTML =
-      '<p style="margin:0 0 12px">We use Google Analytics cookies to see which pages are useful. ' +
-      'No advertising cookies. You can change this any time under &ldquo;Cookie settings&rdquo;. ' +
+      '<p style="margin:0 0 12px">We use Google Analytics and the Pinterest tag to see which pages are useful ' +
+      'and which visits come from Pinterest. You can change this any time under &ldquo;Cookie settings&rdquo;. ' +
       '<a href="/privacy#cookies" style="color:#14382B;text-decoration:underline">Privacy Policy</a></p>' +
       '<div style="display:flex;gap:10px;flex-wrap:wrap">' +
       '<button type="button" data-c="reject" style="flex:1 1 140px;min-height:44px;padding:10px 16px;border-radius:999px;border:2px solid #14382B;background:#FFFFFF;color:#14382B;font-weight:700;cursor:pointer">Reject</button>' +
