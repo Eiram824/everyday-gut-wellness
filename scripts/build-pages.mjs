@@ -266,7 +266,7 @@ function productCard(key) {
   const p = SHOP.products[key];
   if (!SHOP.shopLinksLive || !p) return '';
   return `
-<div class="product">
+<div class="product" id="from-our-shop">
   <p class="eyebrow">From our shop</p>
   <h2>${esc(p.name)}</h2>
   <p>${esc(p.blurb)}</p>
