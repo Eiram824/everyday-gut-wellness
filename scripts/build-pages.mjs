@@ -266,7 +266,7 @@ function productCard(key) {
   const p = SHOP.products[key];
   if (!SHOP.shopLinksLive || !p) return '';
   return `
-<div class="product">
+<div class="product" id="from-our-shop">
   <p class="eyebrow">From our shop</p>
   <h2>${esc(p.name)}</h2>
   <p>${esc(p.blurb)}</p>
@@ -275,8 +275,29 @@ function productCard(key) {
 </div>`;
 }
 
+// A short "sets" block for a section index page (only when shop links are live).
+function shopSetsBlock(keys) {
+  if (!SHOP.shopLinksLive) return '';
+  const items = keys.map((k) => [k, SHOP.products[k]]).filter(([, p]) => p);
+  if (!items.length) return '';
+  return `
+<div class="product">
+  <p class="eyebrow">From our shop</p>
+  <h2>Comfort sets</h2>
+  <ul class="cards">
+${items
+  .map(
+    ([k, p]) =>
+      `    <li><a href="${esc(p.url)}?utm_source=website&amp;utm_medium=comfort-index&amp;utm_campaign=${esc(k)}" rel="noopener">${esc(p.name)} &middot; ${esc(p.price)}</a><p>${esc(p.blurb)}</p></li>`,
+  )
+  .join('\n')}
+  </ul>
+  <p class="disclosure">We sell these products in our own shop. They are comfort tools, not a treatment. <a href="/about#funding">How we are funded</a></p>
+</div>`;
+}
+
 function buildSection(cfg) {
-  const { dir, base, crumb, indexTitle, indexH1, indexLede, indexDescription, emptyText } = cfg;
+  const { dir, base, crumb, indexTitle, indexH1, indexLede, indexDescription, emptyText, indexProducts = [] } = cfg;
   const list = loadArticles(dir, base);
   for (const g of list) {
     const { meta } = g;
@@ -333,7 +354,7 @@ ${
         .map((g) => `  <li><a href="${g.urlPath}">${esc(g.meta.h1)}</a><p>${esc(g.meta.summary)}</p></li>`)
         .join('\n')}\n</ul>`
     : `<p>${emptyText}</p>`
-}`);
+}${shopSetsBlock(indexProducts)}`);
   writeOut(
     `${base.replace(/^\//, '')}index.html`,
     layout({
@@ -378,6 +399,7 @@ const comfort = buildSection({
   indexLede: 'Calm, evidence-informed help for period cramps, bloating, and an uncomfortable belly: what actually helps at home, how to use heat safely, and when to see a doctor.',
   indexDescription: 'Evidence-informed guides to period cramps, bloating, heat therapy and castor oil packs: what helps at home, how to use heat safely, and when to see a doctor.',
   emptyText: 'New comfort guides are on the way.',
+  indexProducts: ['ritual-set', 'gift-set'],
 });
 
 // ---------- Homepage teaser data ----------

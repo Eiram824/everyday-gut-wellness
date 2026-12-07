@@ -131,22 +131,6 @@ export async function listSubscribersFromDatabase(): Promise<SubscriberRecord[]>
   }));
 }
 
-export async function markSenderSync(
-  id: string,
-  success: boolean,
-  errorMessage?: string,
-): Promise<void> {
-  await databaseRequest<unknown>(`subscribers?id=eq.${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    headers: { Prefer: "return=minimal" },
-    body: JSON.stringify({
-      sender_synced: success,
-      sender_synced_at: success ? new Date().toISOString() : null,
-      sender_sync_error: success ? null : (errorMessage || "Sender.net sync failed").slice(0, 300),
-    }),
-  });
-}
-
 // Gumroad sales. Table lives in scripts/gumroad-purchases-migration.sql.
 export async function recordPurchase(input: {
   saleId: string;
