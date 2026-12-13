@@ -19,6 +19,7 @@ const ROOT = process.cwd();
 const SITE = 'https://everydaygutwellness.com';
 const BRAND = 'Everyday Gut Wellness';
 const EMAIL = 'hello@everydaygutwellness.com';
+const today = new Date().toISOString().slice(0, 10);
 const OG_IMAGE = `${SITE}/assets/og/default.jpg`;
 // Per-article share card (1200x630) made by scripts/make-og-images.mjs; falls back to the default card.
 const ogImageFor = (slug) =>
@@ -46,6 +47,16 @@ function readContent(dir) {
       }
       return { file, slug: file.replace(/\.html$/, ''), meta, body: raw.slice(m[0].length).trim() };
     });
+}
+
+function assertDate(value, label) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    throw new Error(`${label}: expected YYYY-MM-DD`);
+  }
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== value || value > today) {
+    throw new Error(`${label}: expected a valid date that is not in the future`);
+  }
 }
 
 function longDate(iso) {
@@ -210,6 +221,7 @@ function writeOut(rel, html) {
 const pages = readContent('content/pages');
 for (const p of pages) {
   const { meta } = p;
+  if (meta.updated !== undefined) assertDate(meta.updated, `content/pages/${p.file}: meta.updated`);
   const updated = meta.updated ? `\n<p class="updated">Last updated: ${longDate(meta.updated)}</p>` : '';
   const inner = indent(`<p class="eyebrow">${esc(meta.eyebrow)}</p>\n<h1>${esc(meta.h1)}</h1>${updated}\n${p.body}`);
   writeOut(meta.path.replace(/^\//, ''), layout({ urlPath: meta.path.replace(/\.html$/, ''), title: meta.title, description: meta.description, index: !meta.noindex, inner }));
@@ -235,7 +247,12 @@ function loadArticles(dir, base) {
       if (g.meta.product && !SHOP.products[g.meta.product]) {
         throw new Error(`${dir}/${g.file}: unknown meta.product "${g.meta.product}"`);
       }
-      return { ...g, urlPath: `${base}${g.slug}`, updated: g.meta.updated || g.meta.published, minutes: readingMinutes(g.body) };
+      const label = `${dir}/${g.file}`;
+      const updated = g.meta.updated ?? g.meta.published;
+      assertDate(g.meta.published, `${label}: meta.published`);
+      assertDate(updated, `${label}: meta.updated`);
+      if (updated < g.meta.published) throw new Error(`${label}: meta.updated is before meta.published`);
+      return { ...g, urlPath: `${base}${g.slug}`, updated, minutes: readingMinutes(g.body) };
     })
     .sort((a, b) => {
       if (a.meta.published !== b.meta.published) return a.meta.published < b.meta.published ? 1 : -1;
@@ -313,7 +330,7 @@ function buildSection(cfg) {
 <p class="eyebrow">${esc(meta.eyebrow || 'Guide')}</p>
 <h1>${esc(meta.h1)}</h1>
 <p class="byline">By <a href="/about#editor" rel="author">${EDITOR_NAME}</a>, founder and editor &middot; Updated <time datetime="${g.updated}">${longDate(g.updated)}</time> &middot; ${g.minutes} min read</p>
-<div class="note"><strong>Educational information, not medical advice.</strong> This guide is general information for healthy adults and is not reviewed for your personal situation. Talk with a clinician about symptoms that are new, severe, or persistent. <a href="#when-to-see-a-doctor">When to see a doctor</a></div>
+<div class="note"><strong>Educational information, not medical advice.</strong> This guide is general information for adults. Our guides are not individually reviewed by a licensed clinician. <a href="/about#editor">About the author and our sources</a>. Talk with a clinician about symptoms that are new, severe, or persistent. <a href="#when-to-see-a-doctor">When to see a doctor</a></div>
 ${g.body}${meta.product ? productCard(meta.product) : ''}
 <div class="cta" id="free-guide">
   <h2>Get the free 7-Day Gentle Gut Reset Guide</h2>
@@ -423,13 +440,13 @@ fs.writeFileSync(
 );
 
 // ---------- Sitemap ----------
-const today = new Date().toISOString().slice(0, 10);
-const newest = [...guides, ...comfort].reduce((acc, g) => (g.updated > acc ? g.updated : acc), '2026-11-19');
+const latestArticleDate = (articles) => articles.reduce((latest, article) => article.updated > latest ? article.updated : latest, '');
+const newest = latestArticleDate([...guides, ...comfort]);
 const urls = [
-  { loc: '/', lastmod: newest > today ? today : newest, changefreq: 'weekly', priority: '1.0' },
-  { loc: '/guides/', lastmod: newest, changefreq: 'weekly', priority: '0.8' },
+  { loc: '/', lastmod: newest, changefreq: 'weekly', priority: '1.0' },
+  { loc: '/guides/', lastmod: latestArticleDate(guides), changefreq: 'weekly', priority: '0.8' },
   ...guides.map((g) => ({ loc: g.urlPath, lastmod: g.updated, changefreq: 'monthly', priority: '0.7' })),
-  ...(comfort.length ? [{ loc: '/comfort/', lastmod: comfort.reduce((a, g) => (g.updated > a ? g.updated : a), ''), changefreq: 'weekly', priority: '0.8' }] : []),
+  ...(comfort.length ? [{ loc: '/comfort/', lastmod: latestArticleDate(comfort), changefreq: 'weekly', priority: '0.8' }] : []),
   ...comfort.map((g) => ({ loc: g.urlPath, lastmod: g.updated, changefreq: 'monthly', priority: '0.7' })),
   ...pages
     .filter((p) => !p.meta.noindex)

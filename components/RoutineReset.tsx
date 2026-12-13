@@ -146,13 +146,14 @@ export const RoutineReset: React.FC = () => {
         <div className="mt-12 bg-white rounded-2xl border border-[#E5DFD5] p-6 sm:p-8 space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#14382B]">
             <Footprints className="w-4 h-4 text-[#A3502C]" />
-            <span>Ergonomics Note: The Squatting Angle</span>
+            <span>Bathroom Posture Tip</span>
           </div>
           <h4 className="text-lg font-serif font-bold text-[#14382B]">
-            Why Elevating Your Knees Assists Elimination
+            Try a low footstool
           </h4>
           <p className="text-sm text-[#4A463F] leading-relaxed">
-            In standard Western seated toilets, the puborectalis muscle remains partially hooked around the lower rectum, creating a kink that acts as a natural continence valve. Placing a small footstool beneath your feet elevates your knees slightly above hip level (~35° angle). This relaxes the puborectalis sling, straightening the anorectal canal and allowing stool to pass smoothly with zero straining.
+            If it feels comfortable, rest your feet on a low, stable footstool so your knees sit a little higher than your hips. This position may make it easier to pass stool for some people. Avoid forcing it or straining.{' '}
+            <a className="underline underline-offset-2" href="https://www.nhs.uk/conditions/constipation/">Read the NHS guidance on constipation</a>.
           </p>
         </div>
       </div>
